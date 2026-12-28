@@ -71,7 +71,7 @@ EXPORT const char* GetPendingRequest(void);
  * Send a response back to the waiting HTTP request.
  * Must be called from C# after receiving a request via GetPendingRequest().
  *
- * @param json The JSON-RPC response string
+ * @param json JSON-RPC response, or an empty string to acknowledge a notification with HTTP 202.
  */
 EXPORT void SendResponse(const char* json);
 
