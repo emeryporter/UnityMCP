@@ -405,6 +405,12 @@ static void HandleHttpRequest(struct mg_connection* connection, struct mg_http_m
 
     /* Send the response */
     s_has_request = 0;
+    if (s_response_buffer[0] == '\0')
+    {
+        /* Streamable HTTP acknowledges accepted notifications without a JSON-RPC body. */
+        mg_http_reply(connection, 202, GetCorsHeaders(), "");
+        return;
+    }
     mg_http_reply(connection, 200, GetCorsHeaders(), "%s", s_response_buffer);
 }
 

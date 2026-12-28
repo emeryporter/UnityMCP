@@ -124,7 +124,7 @@ ASYNC JOBS: Build, test, and profiler operations return a job_id. Poll the same 
         /// This method is synchronous and runs on Unity's main thread.
         /// </summary>
         /// <param name="jsonRequest">The raw JSON-RPC request string.</param>
-        /// <returns>The JSON-RPC response string.</returns>
+        /// <returns>The JSON-RPC response, or an empty string for an accepted notification.</returns>
         public string HandleRequest(string jsonRequest)
         {
             try
@@ -137,6 +137,13 @@ ASYNC JOBS: Build, test, and profiler operations return a job_id. Poll the same 
                 {
                     return CreateErrorResponse(MCPErrorCodes.InvalidRequest, "Missing 'method' field", requestId)
                         .ToString(Formatting.None);
+                }
+
+                // This stateless server needs no setup after initialize. Complete the
+                // HTTP request without sending a JSON-RPC response to the client.
+                if (method == "notifications/initialized" && requestObject["id"] == null)
+                {
+                    return string.Empty;
                 }
 
                 JToken paramsToken = requestObject["params"];
